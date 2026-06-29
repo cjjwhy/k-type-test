@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>你在K型分化的哪一头？</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5f5f5;
+    color: #333;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 520px;
+    margin: 40px auto;
+    padding: 0 16px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 32px 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  .hero {
+    text-align: center;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: #fff;
+  }
+  .hero h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+    line-height: 1.4;
+  }
+  .hero .subtitle {
+    font-size: 14px;
+    color: #a0aec0;
+    margin-bottom: 20px;
+  }
+  .hero .tagline {
+    font-size: 13px;
+    color: #e2e8f0;
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    padding: 6px 16px;
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+  .progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: #4299e1;
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+  .question-num {
+    font-size: 13px;
+    color: #718096;
+    margin-bottom: 4px;
+  }
+  .question-text {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .option {
+    display: flex;
+    align-items: flex-start;
+    padding: 14px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .option:hover { border-color: #4299e1; background: #ebf8ff; }
+  .option.selected { border-color: #4299e1; background: #ebf8ff; }
+  .option-label {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #a0aec0;
+    transition: all 0.2s;
+  }
+  .option.selected .option-label {
+    background: #4299e1;
+    border-color: #4299e1;
+    color: #fff;
+  }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 16px;
+  }
+  .btn-primary {
+    background: #4299e1;
+    color: #fff;
+  }
+  .btn-primary:hover { background: #3182ce; }
+  .btn-primary:disabled {
+    background: #cbd5e0;
+    cursor: not-allowed;
+  }
+  .result-card { text-align: center; }
+  .result-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 32px;
+  }
+  .result-type {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .result-subtitle {
+    font-size: 14px;
+    color: #718096;
+    margin-bottom: 20px;
+  }
+  .result-desc {
+    font-size: 14px;
+    color: #4a5568;
+    text-align: left;
+    line-height: 1.8;
+    margin-bottom: 20px;
+  }
+  .result-scores {
+    background: #f7fafc;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+  .result-scores h4 {
+    font-size: 14px;
+    margin-bottom: 12px;
+    color: #2d3748;
+  }
+  .score-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .score-label {
+    font-size: 13px;
+    color: #4a5568;
+    width: 90px;
+    flex-shrink: 0;
+  }
+  .score-bar-bg {
+    flex: 1;
+    height: 8px;
+    background: #edf2f7;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .score-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.6s ease;
+  }
+  .score-value {
+    font-size: 13px;
+    font-weight: 600;
+    margin-left: 8px;
+    width: 45px;
+    text-align: right;
+  }
+  .result-action {
+    background: #ebf8ff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+  .result-action h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2b6cb0;
+    margin-bottom: 8px;
+  }
+  .result-action p {
+    font-size: 14px;
+    color: #4a5568;
+    line-height: 1.8;
+  }
+  .share-text {
+    background: #f7fafc;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 13px;
+    color: #4a5568;
+    line-height: 1.8;
+    text-align: left;
+    margin-top: 16px;
+    border: 1px dashed #cbd5e0;
+  }
+  .share-text h4 { font-size: 14px; margin-bottom: 8px; color: #2d3748; }
+  .hidden { display: none !important; }
+  .fade-in { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+
+  <!-- 封面页 -->
+  <div class="card hero" id="cover">
+    <div class="tagline">AI审局 · 免费自测</div>
+    <h1>你在K型分化的<br>哪一头？</h1>
+    <div class="subtitle">10道题 · 3分钟 · 审清自己的位置</div>
+    <button class="btn btn-primary" onclick="startTest()" style="margin-top:24px;max-width:200px;margin-left:auto;margin-right:auto;">
+      开始测试
+    </button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  // 维度一：技能执行占比（Q1-Q3）
+  {
+    q: "你日常工作中，有多少比例是在'按流程/按SOP执行'，而不是在做判断或决策？",
+    options: [
+      { label: "A", text: "70%以上——我大部分时间在执行既定流程", scores: { skill: 3, decision: 0, responsibility: 0, risk: 2 } },
+      { label: "B", text: "50%-70%——执行和判断大概各占一半", scores: { skill: 2, decision: 1, responsibility: 0, risk: 1 } },
+      { label: "C", text: "30%-50%——我更多在做判断，执行只是小部分", scores: { skill: 1, decision: 2, responsibility: 1, risk: 0 } },
+      { label: "D", text: "30%以下——我主要做决策和扛事，执行有团队", scores: { skill: 0, decision: 2, responsibility: 3, risk: 0 } }
+    ]
+  },
+  {
+    q: "你的工作成果，有多少是可以被量化、被标准化的？（比如：同样的输入→同样的输出）",
+    options: [
+      { label: "A", text: "80%以上可以标准化——我的工作输出很规则", scores: { skill: 3, decision: 0, responsibility: 0, risk: 2 } },
+      { label: "B", text: "50%-80%可以标准化——有一部分需要灵活处理", scores: { skill: 2, decision: 1, responsibility: 0, risk: 1 } },
+      { label: "C", text: "30%-50%可以标准化——大部分输出依赖我的判断", scores: { skill: 1, decision: 2, responsibility: 1, risk: 0 } },
+      { label: "D", text: "30%以下可以标准化——每个人的情况都不同，没有标准答案", scores: { skill: 0, decision: 2, responsibility: 3, risk: 0 } }
+    ]
+  },
+  {
+    q: "如果你的岗位要招一个替代者，公司需要花多长时间把TA培养到你现在的水平？",
+    options: [
+      { label: "A", text: "1个月内就能培养出来——工作主要是执行，上手快", scores: { skill: 3, decision: 0, responsibility: 0, risk: 3 } },
+      { label: "B", text: "1-3个月——需要熟悉一些行业知识和公司内部流程", scores: { skill: 2, decision: 1, responsibility: 0, risk: 2 } },
+      { label: "C", text: "3-12个月——需要积累经验和判断力", scores: { skill: 1, decision: 2, responsibility: 1, risk: 1 } },
+      { label: "D", text: "1年以上，甚至换一个人就做不到同样的效果", scores: { skill: 0, decision: 2, responsibility: 3, risk: 0 } }
+    ]
+  },
+
+  // 维度二：决策权重（Q4-Q6）
+  {
+    q: "你工作中做的决策，有多少是'没有标准答案'的判断？（不是选A还是选B，而是'这个问题该不该被提出来'）",
+    options: [
+      { label: "A", text: "很少——我的工作主要是执行别人定好的决策", scores: { skill: 2, decision: 0, responsibility: 0, risk: 2 } },
+      { label: "B", text: "偶尔——大部分决策有参考，少部分需要我自己判断", scores: { skill: 1, decision: 1, responsibility: 0, risk: 1 } },
+      { label: "C", text: "经常——我需要判断'做什么'和'怎么做'", scores: { skill: 0, decision: 2, responsibility: 1, risk: 0 } },
+      { label: "D", text: "几乎每天都在做没有标准答案的判断——我的核心价值就是判断", scores: { skill: 0, decision: 3, responsibility: 2, risk: 0 } }
+    ]
+  },
+  {
+    q: "过去一年，你主动推动的改进/创新，有多少是'别人没想到'而不是'别人让我做'的？",
+    options: [
+      { label: "A", text: "很少——我主要按安排好的工作执行", scores: { skill: 2, decision: 0, responsibility: 0, risk: 1 } },
+      { label: "B", text: "有一些——我会提建议，但主要是执行多", scores: { skill: 1, decision: 1, responsibility: 0, risk: 1 } },
+      { label: "C", text: "不少——我经常主动发现问题并推动解决", scores: { skill: 0, decision: 2, responsibility: 1, risk: 0 } },
+      { label: "D", text: "很多——我的工作就是不断发现别人没看到的问题", scores: { skill: 0, decision: 3, responsibility: 2, risk: 0 } }
+    ]
+  },
+  {
+    q: "如果AI能把你日常做的80%事情做得跟你一样好（甚至更好），你的岗位会怎样？",
+    options: [
+      { label: "A", text: "公司可能不再需要我这个岗位了", scores: { skill: 3, decision: 0, responsibility: 0, risk: 3 } },
+      { label: "B", text: "岗位还在，但我的薪资会被重新谈", scores: { skill: 2, decision: 1, responsibility: 0, risk: 2 } },
+      { label: "C", text: "影响有限，我的核心价值不在那80%里面", scores: { skill: 0, decision: 2, responsibility: 1, risk: 0 } },
+      { label: "D", text: "几乎没影响，AI只是帮我减负了", scores: { skill: 0, decision: 3, responsibility: 2, risk: 0 } }
+    ]
+  },
+
+  // 维度三：责任承担（Q7-Q8）
+  {
+    q: "出事了，最终责任人是谁？",
+    options: [
+      { label: "A", text: "基本不承担责任，出了问题有上级决策和承担", scores: { skill: 1, decision: 0, responsibility: 0, risk: 2 } },
+      { label: "B", text: "承担执行责任，大方向不归我管", scores: { skill: 1, decision: 1, responsibility: 1, risk: 1 } },
+      { label: "C", text: "对项目/团队的结果负责，有一定决策权", scores: { skill: 0, decision: 1, responsibility: 2, risk: 0 } },
+      { label: "D", text: "最终责任人是 myself，决策后果由我承担", scores: { skill: 0, decision: 2, responsibility: 3, risk: 0 } }
+    ]
+  },
+  {
+    q: "你的决策如果错了，带来的后果严重程度是？",
+    options: [
+      { label: "A", text: "几乎没什么严重后果——错了可以重来或由别人兜底", scores: { skill: 1, decision: 0, responsibility: 0, risk: 1 } },
+      { label: "B", text: "影响个人绩效——错了会影响我的考核或奖金", scores: { skill: 1, decision: 1, responsibility: 1, risk: 1 } },
+      { label: "C", text: "影响团队/项目结果——错了需要我出面解决", scores: { skill: 0, decision: 1, responsibility: 2, risk: 0 } },
+      { label: "D", text: "可能影响公司业务或客户利益——后果严重，无法推卸", scores: { skill: 0, decision: 2, responsibility: 3, risk: 0 } }
+    ]
+  },
+
+  // 维度四：可迁移性/风险（Q9-Q10）
+  {
+    q: "如果明天被裁员，你找到下一份同等薪资工作的难度是？",
+    options: [
+      { label: "A", text: "很难，我的能力比较标准化，替代性高", scores: { skill: 3, decision: 0, responsibility: 0, risk: 3, portable: 0 } },
+      { label: "B", text: "不确定，要看行情和运气", scores: { skill: 2, decision: 1, responsibility: 0, risk: 2, portable: 1 } },
+      { label: "C", text: "应该还行，我有可迁移的核心能力", scores: { skill: 0, decision: 2, responsibility: 1, risk: 1, portable: 2 } },
+      { label: "D", text: "不难，市场上愿意为我的判断买单的人不少", scores: { skill: 0, decision: 3, responsibility: 2, risk: 0, portable: 3 } }
+    ]
+  },
+  {
+    q: "过去一年，你主动学过的新东西，更多是哪一类？",
+    options: [
+      { label: "A", text: "工具/软件操作——学会用新工具提效", scores: { skill: 2, decision: 0, responsibility: 0, future: 0 } },
+      { label: "B", text: "行业知识——更深入理解我的领域", scores: { skill: 1, decision: 1, responsibility: 0, future: 1 } },
+      { label: "C", text: "判断/决策方法——怎么在不确定中做选择", scores: { skill: 0, decision: 2, responsibility: 1, future: 2 } },
+      { label: "D", text: "我主要在积累可迁移能力，不是学具体知识", scores: { skill: 0, decision: 3, responsibility: 2, future: 3 } }
+    ]
+  }
+];
+
+const results = {
+  up: {
+    icon: "&#x1F4C8;",
+    iconBg: "#F0FFF4",
+    iconColor: "#38A169",
+    type: "你在K型分化的上行线",
+    subtitle: "你的溢价还在，而且在升值",
+    desc: "你的工作更多在'判断'和'扛事'的维度上，AI可以替掉执行层，但替不掉你的决策权和责任承担。你的薪资买的不是你的时间，是你判断的重量。<br><br>但要注意：上行线不是永久的。K型分化是动态的，你现在在上行线，不代表三年后还是。需要持续更新自己的判断框架。",
+    action: "建议重点看课程模块2-3：审岗+审人，把自己的溢价量化出来，别让它停留在'感觉'里。"
+  },
+  mid: {
+    icon: "&#x1F4CA;",
+    iconBg: "#FFFFF0",
+    iconColor: "#D69E2E",
+    type: "你在K型分化的中间带",
+    subtitle: "溢价在缩水，但还没消失",
+    desc: "你的工作里，执行和判断大概各占一半。AI正在替掉你的一部分执行工作，这部分溢价在缩水。但你还有一些AI替不掉的东西——可能是行业经验，可能是人际关系，可能是某个细分领域的判断力。<br><br>关键是：别等'执行层'被替完了再想怎么办。中间带是最危险的位置——你觉得还安全，但其实下行线的引力一直在拉你。",
+    action: "建议重点看课程模块3-4：审人+审路，搞清楚你的能力哪些在升值、哪些在被归零，然后选一条上行路径。"
+  },
+  down: {
+    icon: "&#x1F4C9;",
+    iconBg: "#FFF5F5",
+    iconColor: "#E53E3E",
+    type: "你在K型分化的下行线",
+    subtitle: "溢价已经在缩水，需要尽快行动",
+    desc: "你的工作大部分可以被标准化、流程化，而AI正在把'替代你的成本'无限拉低。这不是说你马上会失业——而是说，你的薪资溢价已经在缩水，而且在加速。<br><br>但下行线不是终点。K型分化是动态的，不是命运。你可以通过'向上爬升/横向迁移/降维打击'三条路径中的一条开始行动。关键是审清楚自己的位置，然后动起来。",
+    action: "建议重点看课程全部5个模块，尤其是模块4（审路）：向上爬升/横向迁移/降维打击，三条路径选一条，30天内开始行动。"
+  }
+};
+
+let currentQ = 0;
+let answers = [];
+let scores = { skill: 0, decision: 0, responsibility: 0, risk: 0, portable: 0, future: 0 };
+
+function startTest() {
+  currentQ = 0;
+  answers = [];
+  scores = { skill: 0, decision: 0, responsibility: 0, risk: 0, portable: 0, future: 0 };
+  var cover = document.getElementById('cover');
+  if (cover) cover.classList.add('hidden');
+  showQuestion();
+}
+
+function showQuestion() {
+  var q = questions[currentQ];
+  var total = questions.length;
+  var pct = Math.round((currentQ / total) * 100);
+
+  var html = '';
+  html += '<div class="card fade-in" id="question-card">';
+  html += '  <div class="question-num">第 ' + (currentQ + 1) + ' 题 / 共 ' + total + ' 题</div>';
+  html += '  <div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>';
+  html += '  <div class="question-text">' + q.q + '</div>';
+
+  for (var i = 0; i < q.options.length; i++) {
+    var opt = q.options[i];
+    html += '<div class="option" onclick="selectOption(this, ' + currentQ + ', ' + i + ')">';
+    html += '  <div class="option-label">' + opt.label + '</div>';
+    html += '  <div>' + opt.text + '</div>';
+    html += '</div>';
+  }
+
+  var btnText = (currentQ < total - 1) ? '下一题' : '查看结果';
+  html += '<button class="btn btn-primary" id="nextBtn" disabled onclick="nextQuestion()">' + btnText + '</button>';
+  html += '</div>';
+
+  var app = document.getElementById('app');
+  var old = document.getElementById('question-card');
+  if (old) old.remove();
+
+  var div = document.createElement('div');
+  div.id = 'question-wrap';
+  div.innerHTML = html;
+  app.appendChild(div);
+  var card = div.querySelector('.card');
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function selectOption(el, qIdx, optIdx) {
+  var card = el.closest('.card');
+  var opts = card.querySelectorAll('.option');
+  for (var i = 0; i < opts.length; i++) {
+    opts[i].classList.remove('selected');
+  }
+  el.classList.add('selected');
+  answers[qIdx] = optIdx;
+  var btn = document.getElementById('nextBtn');
+  if (btn) btn.disabled = false;
+}
+
+function nextQuestion() {
+  var qIdx = currentQ;
+  var optIdx = answers[qIdx];
+  var qData = questions[qIdx];
+  var optData = qData.options[optIdx];
+  var sc = optData.scores;
+  for (var key in sc) {
+    if (sc.hasOwnProperty(key)) {
+      scores[key] = (scores[key] || 0) + sc[key];
+    }
+  }
+
+  currentQ++;
+  if (currentQ < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  var old1 = document.getElementById('question-card');
+  var old2 = document.getElementById('question-wrap');
+  if (old1) old1.remove();
+  if (old2) old2.remove();
+
+  // 判断逻辑
+  var resultKey = 'mid';
+  if (scores.decision >= 6 && scores.responsibility >= 4 && scores.risk <= 3) {
+    resultKey = 'up';
+  } else if ((scores.skill >= 6 || scores.risk >= 6) && scores.decision <= 3 && scores.responsibility <= 2) {
+    resultKey = 'down';
+  } else if (scores.risk >= 5) {
+    resultKey = 'down';
+  } else if (scores.decision >= 5 || scores.responsibility >= 5) {
+    resultKey = 'up';
+  }
+
+  var r = results[resultKey];
+
+  var skillPct = Math.min(100, scores.skill * 10);
+  var decPct = Math.min(100, scores.decision * 8.3);
+  var respct = Math.min(100, scores.responsibility * 10);
+  var riskPct = Math.min(100, scores.risk * 10);
+  var riskColor = '#38a169';
+  if (scores.risk >= 5) riskColor = '#e53e3e';
+  else if (scores.risk >= 3) riskColor = '#d69e2e';
+
+  var html = '';
+  html += '<div class="card result-card fade-in" id="result-card">';
+  html += '  <div class="result-icon" style="background:' + r.iconBg + '"><span style="font-size:32px;">' + r.icon + '</span></div>';
+  html += '  <div class="result-type" style="color:' + r.iconColor + '">' + r.type + '</div>';
+  html += '  <div class="result-subtitle">' + r.subtitle + '</div>';
+
+  html += '  <div style="background:#f7fafc;border-radius:12px;padding:16px;margin-bottom:16px;text-align:left;">';
+  html += '    <div style="font-size:13px;color:#718096;margin-bottom:8px;">三维度自评</div>';
+  html += '    <div style="font-size:13px;color:#4a5568;line-height:1.8;">';
+  html += '      技能执行：你的工作中，可被标准化/AI替代的部分占比<br>';
+  html += '      决策权重：你的工作中，需要独立判断、没有标准答案的部分占比<br>';
+  html += '      责任承担：出事时，最终责任是否落在你身上';
+  html += '    </div>';
+  html += '  </div>';
+
+  html += '  <div class="result-scores">';
+  html += '    <h4>你的得分</h4>';
+  html += '    <div class="score-row"><div class="score-label">技能执行</div><div class="score-bar-bg"><div class="score-bar" style="width:' + skillPct + '%;background:#e53e3e;"></div></div><div class="score-value" style="color:#e53e3e;">' + scores.skill + '/10</div></div>';
+  html += '    <div class="score-row"><div class="score-label">决策权重</div><div class="score-bar-bg"><div class="score-bar" style="width:' + decPct + '%;background:#d69e2e;"></div></div><div class="score-value" style="color:#d69e2e;">' + scores.decision + '/12</div></div>';
+  html += '    <div class="score-row"><div class="score-label">责任承担</div><div class="score-bar-bg"><div class="score-bar" style="width:' + respct + '%;background:#38a169;"></div></div><div class="score-value" style="color:#38a169;">' + scores.responsibility + '/9</div></div>';
+  html += '    <div class="score-row"><div class="score-label">替代风险</div><div class="score-bar-bg"><div class="score-bar" style="width:' + riskPct + '%;background:' + riskColor + ';"></div></div><div class="score-value" style="color:' + riskColor + ';">' + scores.risk + '/9</div></div>';
+  html += '  </div>';
+
+  html += '  <div class="result-desc">' + r.desc + '</div>';
+
+  html += '  <div class="result-action">';
+  html += '    <h4>Jim的建议</h4>';
+  html += '    <p>' + r.action + '</p>';
+  html += '  </div>';
+
+  html += '  <div class="share-text">';
+  html += '    <h4>分享你的结果</h4>';
+  html += '    【AI审局自测】我在K型分化：' + r.subtitle + '<br>';
+  html += '    技能执行 ' + scores.skill + '/10 · 决策权重 ' + scores.decision + '/12 · 责任承担 ' + scores.responsibility + '/9<br>';
+  html += '    👉 搜索"Jim破话"，测测你的岗位溢价还剩多少';
+  html += '  </div>';
+
+  html += '  <div style="display:flex;gap:10px;margin-top:16px;">';
+  html += '    <button class="btn btn-primary" onclick="location.reload()">重新测试</button>';
+  html += '  </div>';
+
+  html += '</div>';
+
+  var app = document.getElementById('app');
+  var div = document.createElement('div');
+  div.id = 'result-wrap';
+  div.innerHTML = html;
+  app.appendChild(div);
+  var card = div.querySelector('.card');
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// 键盘回车跳转下一题
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    var btn = document.getElementById('nextBtn');
+    if (btn && !btn.disabled) {
+      nextQuestion();
+    }
+  }
+});
+</script>
+</body>
+</html>
